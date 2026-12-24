@@ -909,8 +909,9 @@ const BOOK=[ // 海岛
  [{n:'鲷鱼',cm:[22,42],w:4,f:['#e0705c','#fbe3d6','#d4513f','dot','#7fc6e8',1.15],d:'红的！过年那种红！'},{n:'青花鱼',cm:[24,40],w:4,f:['#2f6f8f','#eef3f2','#5b8796','bar','#17364a',.85,1.1],d:'它身上画着海浪。'},{n:'石斑鱼',cm:[30,70],w:3,f:['#8a6546','#e9d9b8','#7a5438','dot','#4a2e1e',1.3],d:'嘴比我的还大。'},{n:'秋刀鱼',cm:[25,36],w:3,f:['#38506b','#e8eef2','#c9b458','','',.55,1.25],d:'细成这样，够谁吃？'},{n:'灯笼鱼',cm:[8,15],w:6,night:1,f:['#1c2f4a','#4a7fa0','#2f5d80','glow','#aef3ff',1],d:'它自己带了灯！'},{n:'旧靴子',w:1.2,k:'boot',d:'这味儿……我认识这只脚。'},{n:'漂流瓶',w:1.6,k:'bottle'}],
  // 国风、水墨
  [{n:'红白锦鲤',cm:[26,60],w:4,f:['#fbf3e4','#fffaf0','#f6e4d4','koi','#d8391f',1.1],d:'好彩头，摸一下再放。'},{n:'鲫鱼',cm:[12,28],w:4,f:['#6d7466','#ece7cf','#8b8a70','','',1.15],d:'炖汤的那种。我没说要炖。'},{n:'鳜鱼',cm:[25,55],w:3,f:['#a88a3e','#f0e3b4','#8a6a2c','dot','#3b2c16',1.3],d:'桃花流水鳜鱼肥，这条正肥。'},{n:'草鱼',cm:[45,95],w:3,f:['#5f7148','#ede8c4','#6d7a4f','','',.9,1.2],d:'比我还沉！'},{n:'银鲤',cm:[30,66],w:6,night:1,f:['#a9bccf','#ffffff','#d5e2ee','glow','#ffffff',1.05],d:'月亮掉水里，被你钓上来了。'},{n:'金鳞大鲤',cm:[80,120],w:.8,f:['#e29a1e','#ffe9a0','#d8641c','koi','#f6c23c',1.35,1.1],d:'汪汪汪！它是不是要跳龙门？'},{n:'酒葫芦',w:1.2,k:'gourd',d:'空的。不是我喝的。'},{n:'漂流瓶',w:1.6,k:'bottle'}]];
-// 漂流瓶里的字条，由主人来写
-const NOTES=['（这里换成主人想说的第一句话）','（这里换成主人想说的第二句话）','（这里换成主人想说的第三句话）'];
+// 漂流瓶里的字条，抽完一轮才会重复
+const NOTES=['“今天风很好，什么也没钓到，很满意。”','“捡到这只瓶子的人，今晚会睡得很香。”','“如果你也在等什么，不妨先坐下来等。”','“灯给你留着，慢慢划，不着急。”','“别告诉黑狗，它的球是我藏起来的。”','“海的那边也有人在钓鱼，替我向他问好。”','“此瓶已漂了很久，请看完再把它放回去。”','“走得慢也没关系，船都是这样到岸的。”','“本来想写封长信，后来看了一下午的云。”','“月亮圆的那天再来，水里会多一个。”'];let noteBag=[];
+const drawNote=()=>{if(!noteBag.length)noteBag=NOTES.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);return noteBag.pop();};
 const book=(()=>{try{return new Set(JSON.parse(localStorage.getItem('heygo-fish')||'[]'));}catch{return new Set();}})();
 const sizeOf=cm=>{if(!lk)return Math.round(cm)+' 厘米';const c=Math.max(1,Math.round(cm/3.33)),N='零一二三四五六七八九十',a=c/10|0,b=c%10;return(a?N[a]+'尺':'')+(b?N[b]+'寸':'');};
 const fs={s:'idle',t:0,hold:false,ten:0,dist:1,lock:0,elev:.5,bend:.05,sag:.3,su:0,next:0,slack:0,snap:0,bite:9,nib:[]},prey=new THREE.Group();scene.add(prey);let catchO=null,catchI=null;
@@ -924,7 +925,7 @@ function press(){if(fs.lock>0)return;const s=fs.s;if(s==='idle'||s==='got'||s===
 const release=()=>{fs.hold=false;};
 function lose(t){fgo('lost','再来一竿');fs.lock=.5;fs.hold=false;prey.visible=false;splash(bob.position,.9);fsay(t);}
 function land(){const f=catchI,first=!book.has(f.n);book.add(f.n);try{localStorage.setItem('heygo-fish',JSON.stringify([...book]));}catch{}const all=BOOK[lk?1:0];fgo('got','放回去，再来一竿');fs.lock=.9;fs.hold=false;splash(bob.position,1.2);bark();
- const cm=f.cm?f.cm[0]+Math.pow(Math.random(),1.6)*(f.cm[1]-f.cm[0]):0;fsay((f.k==='bottle'?'捞到一只漂流瓶，里面写着：'+NOTES[Math.random()*NOTES.length|0]:f.k?`钓上来一只${f.n}。黑狗：“${f.d}”`:`钓到一条${f.n}，${sizeOf(cm)}。黑狗：“${f.d}”`)+(first?`\n鱼谱 ${all.filter(q=>book.has(q.n)).length}／${all.length}`:''));}
+ const cm=f.cm?f.cm[0]+Math.pow(Math.random(),1.6)*(f.cm[1]-f.cm[0]):0;fsay((f.k==='bottle'?'捞到一只漂流瓶，里面写着：'+drawNote():f.k?`钓上来一只${f.n}。黑狗：“${f.d}”`:`钓到一条${f.n}，${sizeOf(cm)}。黑狗：“${f.d}”`)+(first?`\n鱼谱 ${all.filter(q=>book.has(q.n)).length}／${all.length}`:''));}
 function fishing(dt,t,m){const on=focus===fishSpot,s0=fs.s;if(!on&&s0!=='idle')fidle();fs.t+=dt;fs.lock-=dt;const s=fs.s,u=fs.t;let elev=.52,bend=.08,sag=.34,by=Math.sin(t*1.7)*.02*m;
  if(s==='cast'){elev=u<.45?lerp(.52,1.95,u/.45):lerp(1.95,.42,Math.min(1,(u-.45)/.22));bend=u<.45?-.25:.35;sag=.1;if(u>=1.2){bob.position.copy(aim);splash(aim,.8);fs.bite=2.6+Math.random()*4.2;fs.nib=[fs.bite-1.1,fs.bite-1.9-Math.random()].filter(x=>x>.7);fgo('wait','提竿');fsay('看着浮漂。它沉下去的时候，提竿。');}}
  if(s==='wait'){const n=fs.nib.find(x=>u>x&&u<x+.35);if(n!==undefined){by-=.07*Math.sin((u-n)/.35*Math.PI);if(!fs.nd){fs.nd=1;ripple(aim,.35);}}else fs.nd=0;if(u>=fs.bite){fgo('bite','提竿！');splash(aim,.6);bark();fsay('沉了！快提竿！');navigator.vibrate?.(70);}}
